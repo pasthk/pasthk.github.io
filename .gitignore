@@ -12,5 +12,6 @@ scripts/*
 !scripts/build-og-fonts.py
 !scripts/check-descriptions.mjs
 !scripts/description-style.md
+!scripts/indexnow-full-submit.mjs
 
 .workbuddy/
