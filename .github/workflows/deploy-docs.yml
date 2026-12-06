@@ -206,7 +206,7 @@ jobs:
       - name: Build VuePress site
         run: npm run docs:build
 
-      - name: Collect changed URLs
+      - name: Collect changed and deleted URLs
         id: collect-changed-urls
         env:
           BASE_SHA: ${{ steps.detect_release.outputs.base_sha }}
@@ -218,6 +218,7 @@ jobs:
 
           const base = process.env.BASE_SHA;
           const after = process.env.AFTER_SHA;
+          const siteUrl = process.env.SITE_URL;
 
           let newUrls = [];
           let changedUrls = [];
@@ -226,25 +227,52 @@ jobs:
             const routesSource = readFileSync("src/.vuepress/.temp/internal/routes.js", "utf8");
             const routes = [...routesSource.matchAll(/^\s*\["([^"]+)", \{ loader: \(\) => import\([^)]*?"([^"]+\.md)"\)/gm)];
 
-            const toUrls = (filter) => {
-              const files = execFileSync(
-                "git",
-                ["diff", "--name-only", `--diff-filter=${filter}`, "-z", base, after, "--", "src"],
-                { encoding: "utf8" },
-              )
-                .split("\0")
-                .filter((file) => file.endsWith(".md"));
-
-              const urls = files
-                .map((file) => routes.find(([, , source]) => source.endsWith(`/src/${file.slice("src/".length)}`))?.[1])
-                .filter(Boolean)
-                .map((route) => `${process.env.SITE_URL}${route}`);
-
-              return [...new Set(urls)];
+            const rel = (file) => file.replace(/^src\//, "");
+            const fallbackRoute = (file) => {
+              if (file === "README.md" || file === "index.md") return "/";
+              if (file.endsWith("/README.md") || file.endsWith("/index.md")) {
+                return `/${file.slice(0, file.lastIndexOf("/"))}/`;
+              }
+              return `/${file.replace(/\.md$/, ".html")}`;
             };
+            const routeOf = (file) =>
+              routes.find(([, , source]) => source.endsWith(`/src/${rel(file)}`))?.[1] ?? fallbackRoute(rel(file));
+            const toUrl = (file) => `${siteUrl}${routeOf(file)}`;
 
-            newUrls = toUrls("AR");
-            changedUrls = toUrls("AMR");
+            const raw = execFileSync(
+              "git",
+              ["diff", "--name-status", "--find-renames", "-z", base, after, "--", "src"],
+              { encoding: "utf8" },
+            );
+            const tokens = raw.split("\0").filter(Boolean);
+            const added = [];
+            const changed = [];
+            const removed = [];
+
+            for (let i = 0; i < tokens.length; ) {
+              const status = tokens[i++];
+              let from = tokens[i++];
+              let to = from;
+              if (/^[RC]/.test(status)) to = tokens[i++];
+
+              if (!from.endsWith(".md") || from.startsWith("src/.vuepress/")) continue;
+
+              if (/^[AR]/.test(status)) added.push(to);
+              if (/^[AM]/.test(status)) changed.push(to);
+              if (/^R/.test(status)) {
+                changed.push(to);
+                changed.push(from);
+                removed.push(from);
+              }
+              if (/^D/.test(status)) {
+                changed.push(from);
+                removed.push(from);
+              }
+            }
+
+            newUrls = [...new Set(added.map(toUrl))];
+            changedUrls = [...new Set(changed.map(toUrl))];
+            console.log(`Includes ${removed.length} deleted or renamed-away path(s).`);
           }
 
           appendFileSync(
