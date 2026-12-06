@@ -3,7 +3,7 @@ title: 天文台報風
 date: 2026-11-17
 dateCreated: "2026-11-17"
 datePublished: "1909-10-05"
-description: 
+description: 《香港華字日報》1909年10月5日載天文台報風，記21日上午懸南方黑色箏形風號、氣壓急升，颶風位於香港以南約北緯20度並向西移動，同日東京及安南以北亦有颶風，原文刊於第3頁。
 excerpted: true
 proofread: false
 ---

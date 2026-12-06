@@ -3,7 +3,7 @@ title: 颶風有襲擊本港勢天文台昨懸出風球
 date: 2026-12-06
 dateCreated: "2026-12-06"
 datePublished: "1936-07-31"
-description: 
+description: 《香港華字日報》1936年7月31日報道美領事署接小呂宋天文台報告，發現兩個颶風分別位於東經119度、北緯18度及東經132度、北緯15度，皆向西北偏西移動，首個若方向不變可能吹襲本港，原文刊於第2張第3頁。
 excerpted: true
 proofread: false
 ---

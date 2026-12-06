@@ -137,7 +137,7 @@ export const pageIndexPlugin = (): Plugin => ({
     const description =
       `${SITE_NAME}依原始出版日期由舊至新排列的${TIMELINE_TITLE}，` +
       `收錄 ${stats.sources} 篇 ${stats.firstYear}–${stats.lastYear} 年的原始文獻轉錄，` +
-      `並標明資料來源。`;
+      `按日期列出篇名、報刊與出處，並標明資料來源與引用格式。`;
 
     const items = listed.map((item) => ({
       name: item.title,

@@ -4,7 +4,7 @@ toc: false
 date: 2026-12-03
 dateCreated: "2026-12-03"
 datePublished: "1936-07-11"
-description: 
+description: 《香港華字日報》1936年7月11日報道一號風球已於前晨6時10分降下，天氣恢復清朗，海面小艇照常營業，天文台稱颶風已吹向廈門海岸並將漸次消散，原文刊於第2張第3頁。
 excerpted: true
 proofread: false
 ---

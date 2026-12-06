@@ -3,7 +3,7 @@ title: 天文台一號風球仍未下
 date: 2026-12-03
 dateCreated: "2026-12-03"
 datePublished: "1936-07-10"
-description: 
+description: 《香港華字日報》1936年7月10日報道本港天氣悶熱、乍晴乍雨，天文台前晨懸一號風球，並引小呂宋電報稱颶風在東經117度、北緯19度向西北偏西移動，本港與海南沿岸恐受威脅，原文刊於第2張第4頁。
 excerpted: true
 proofread: false
 ---

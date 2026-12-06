@@ -3,7 +3,7 @@ title: 颶風警報　天文台昨懸出一號風球
 date: 2026-12-06
 dateCreated: "2026-12-06"
 datePublished: "1936-07-31"
-description: 
+description: 《天光報》1936年7月31日報道美領事接小呂宋天文台報告，兩個颶風分別位於東經119度、北緯18度及東經132度、北緯15度，首個有吹襲本港之可能，第二個因距港較遠威脅較低，天文台已懸一號風球，原文刊於第4版。
 excerpted: true
 proofread: false
 ---

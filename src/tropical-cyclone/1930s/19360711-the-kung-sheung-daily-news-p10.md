@@ -3,7 +3,7 @@ title: 一號風球昨晨撤下
 date: 2026-12-04
 dateCreated: "2026-12-05"
 datePublished: "1936-07-11"
-description: 
+description: 《工商日報》1936年7月11日報道天文台8日晨懸一號風球，午間因風向轉北而解除，前晨6時10分正式除下；往廈門輪船因風勢猛烈避開，上海來港郵輪則平安抵港，原文刊於第3張第2版。
 excerpted: true
 proofread: false
 ---

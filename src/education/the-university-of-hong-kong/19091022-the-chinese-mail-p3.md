@@ -3,7 +3,7 @@ title: 學醫須知
 date: 2026-11-17
 dateCreated: "2026-11-17"
 datePublished: "1909-10-22"
-description: 
+description: 《香港華字日報》1909年10月22日刊出香港醫學堂學醫須知，說明次年3月開學、2月29日考試、每年學費120元及報名期限，並指明章程可向東華醫院掌院醫生查詢，原文刊於第3頁。
 excerpted: true
 proofread: true
 ---

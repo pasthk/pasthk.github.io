@@ -4,7 +4,7 @@ toc: false
 date: 2026-12-04
 dateCreated: "2026-12-04"
 datePublished: "1936-07-30"
-description: 
+description: 《工商晚報》1936年7月30日報道天文台上午10時18分懸一號風球，指颶風正吹過呂宋以北並轉入中國海，位於本港東南偏東約120里且向西北偏西移動，當日下午有雨及狂風，原文刊於第4版。
 excerpted: true
 proofread: false
 ---

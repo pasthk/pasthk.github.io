@@ -3,7 +3,7 @@ title: 天文台風報
 date: 2026-11-17
 dateCreated: "2026-11-17"
 datePublished: "1910-06-29"
-description: 
+description: 《香港華字日報》1910年6月29日載天文台風報，記22日上午氣壓在呂宋島略升、中國南岸微降，風勢或從布律打士島附近向西移動，同日10時50分懸黑色南風箏形風號，原文刊於第3頁。
 excerpted: true
 proofread: false
 ---

@@ -3,7 +3,7 @@ title: 天文台昨晨懸掛一號風球
 date: 2026-12-03
 dateCreated: "2026-12-03"
 datePublished: "1936-07-10"
-description: 
+description: 《天光報》1936年7月10日報道美領事署先後接小呂宋天文台電訊，指颶風由呂宋以東海面向西北移動，下午迫近馬尼拉東北，大有吹向本港之勢，天文台懸一號風球，原文刊於第3版。
 excerpted: true
 proofread: false
 ---

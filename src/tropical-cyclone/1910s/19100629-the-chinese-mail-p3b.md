@@ -3,7 +3,7 @@ title: 小呂宋風報
 date: 2026-11-17
 dateCreated: "2026-11-17"
 datePublished: "1910-06-29"
-description: 
+description: 《香港華字日報》1910年6月29日載小呂宋風報，記美領事先後接獲21日下午及22日上午電報，指巴陵登海峽附近旋風或颶風向西移動，原文刊於第3頁，為研究1910年6月華南颶風動向提供原始記錄。
 excerpted: true
 proofread: false
 ---

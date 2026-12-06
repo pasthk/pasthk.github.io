@@ -2,7 +2,7 @@
 title: 團隊檔案
 pageInfo: false
 toc: false
-description: 文獻整理小組的入口頁，列出四位成員的分工與個人檔案，並說明團隊的協作流程、共同成果與聯絡方式。
+description: 文獻整理小組的入口頁，列出四位成員的分工與個人檔案，並說明團隊的協作流程、共同成果與聯絡方式，按成員、團隊成果、協作流程、合作與聯絡分節，列出4篇文獻的日期與版次。
 index: false
 sitemap: false
 head:

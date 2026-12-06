@@ -3,7 +3,7 @@ title: 颶風已吹往厦門
 date: 2026-12-03
 dateCreated: "2026-12-03"
 datePublished: "1936-07-10"
-description: 
+description: 《工商晚報》1936年7月10日報道天文台前晨懸一號風球，午間東沙島報告稱風向轉北，本港可免襲擊，至當日上午6時10分風球除下，颶風已吹入廈門，原文刊於第4版。
 excerpted: true
 proofread: false
 ---

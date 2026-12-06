@@ -3,7 +3,7 @@ title: 一號風球昨晨撤下
 date: 2026-12-06
 dateCreated: "2026-12-06"
 datePublished: "1936-07-31"
-description: 
+description: 《工商日報》1936年7月31日報道美領事接小呂宋天文台報告，指兩個颶風分別在東經119度、北緯18度與東經132度、北緯15度向西北移動，首個可能吹襲本港，天文台已懸一號風球，原文刊於第3張第1版。
 excerpted: true
 proofread: false
 ---

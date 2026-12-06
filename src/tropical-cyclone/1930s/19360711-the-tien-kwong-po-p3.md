@@ -3,7 +3,7 @@ title: 一號風球昨晨已撤下
 date: 2026-12-03
 dateCreated: "2026-12-03"
 datePublished: "1936-07-11"
-description: 
+description: 《天光報》1936年7月11日報道天文台前晨懸一號風球，午間東沙島來訊稱颶風轉向北吹，至當日上午6時10分撤下風球，並確認颶風已吹往廈門，原文刊於第3版，並記風向改變的經過。
 excerpted: true
 proofread: false
 ---

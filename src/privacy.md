@@ -1,7 +1,7 @@
 ---
 title: 私隱政策
 date: 2026-11-09
-description: 香港文獻類編的隱私權政策，說明 Google AdSense 與第三方廣告 Cookie 的運作、個人化廣告的停用方式，以及本站的資料處理範圍。
+description: 香港文獻類編的私隱政策，說明 Google AdSense 與第三方廣告 Cookie 的運作、個人化廣告的停用方式，以及本站不設會員制度、不要求個人資料與匿名閱覽的資料處理範圍。
 pageInfo: false
 ---
 

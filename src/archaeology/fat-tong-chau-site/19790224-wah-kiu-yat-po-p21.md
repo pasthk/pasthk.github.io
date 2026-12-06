@@ -3,7 +3,7 @@ title: 考古人員佛頭洲有發現　宋代稅關石碑今變踏脚石
 date: 2026-11-18
 dateCreated: "2026-11-18"
 datePublished: "1979-02-24"
-description: 
+description: 《華僑日報》1979年2月24日報道古物古蹟組在西貢佛頭洲考查宋代稅關遺址，找到裂為四塊、被用作養豬場踏腳石的石碑，並發現古代屋宇地基，原文刊於第6張第1頁，可供查考宋代稅關遺址的早期記錄。
 excerpted: true
 proofread: false
 ---
