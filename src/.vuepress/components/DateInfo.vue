@@ -21,28 +21,46 @@ const sourceDate = (property, label) => {
   return {
     property,
     label,
-    raw: date.text,
     text: formatChineseDate(date.text),
   };
 };
 
 const datePublished = computed(() => sourceDate("datePublished", "刊登："));
-const dateCreated = computed(() => sourceDate("dateCreated", "收錄："));
-const sourceDates = computed(() =>
-  [datePublished.value, dateCreated.value].filter(Boolean),
-);
 
+/* 收錄日期是「日曆日」而非時間點：frontmatter 的 date 直接取年月日，
+   避免把 UTC 午夜換算成本地時區（美洲時區會倒退一天，SSR／CSR 也不一致）。 */
 const dateIso = computed(() => {
+  const record = parseDateValue(frontmatter.value.date);
+
+  if (record?.month && record?.day) {
+    return `${record.year}-${record.month}-${record.day}`;
+  }
+
   if (!props.date) return "";
 
   const value = props.date instanceof Date ? props.date : new Date(props.date);
   if (Number.isNaN(value.getTime())) return "";
 
-  const month = String(value.getMonth() + 1).padStart(2, "0");
-  const day = String(value.getDate()).padStart(2, "0");
+  const month = String(value.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(value.getUTCDate()).padStart(2, "0");
 
-  return `${value.getFullYear()}-${month}-${day}`;
+  return `${value.getUTCFullYear()}-${month}-${day}`;
 });
+
+/* 收錄日期即頁面 date：只在史料頁（有刊登日期）時與刊登並列 */
+const dateCreated = computed(() => {
+  if (!datePublished.value || !dateIso.value) return null;
+
+  return {
+    property: "dateCreated",
+    label: "收錄：",
+    text: formatChineseDate(dateIso.value),
+  };
+});
+
+const sourceDates = computed(() =>
+  [datePublished.value, dateCreated.value].filter(Boolean),
+);
 
 const formattedDate = computed(() =>
   dateIso.value ? formatChineseDate(dateIso.value) : null,
@@ -53,7 +71,7 @@ const formattedDate = computed(() =>
   <span
     v-if="sourceDates.length || date"
     class="page-date-info"
-    :aria-label="sourceDates.length ? '刊登日期及收錄日期' : '寫作日期'"
+    :aria-label="sourceDates.length ? '刊登日期及收錄日期' : '收錄日期'"
   >
     <span v-if="sourceDates.length" class="page-source-dates">
       <span
@@ -65,10 +83,5 @@ const formattedDate = computed(() =>
       </span>
     </span>
     <span v-else data-allow-mismatch="text">{{ formattedDate }}</span>
-    <meta
-      property="datePublished"
-      :content="datePublished?.raw || dateIso || ''"
-    />
-    <meta v-if="dateCreated" property="dateCreated" :content="dateCreated.raw" />
   </span>
 </template>

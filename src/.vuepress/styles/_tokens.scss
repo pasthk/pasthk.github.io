@@ -1,0 +1,17 @@
+// 共用設計代幣：Sass 變數於編譯期展開，產出的 CSS 與原本逐字相同
+$navbar-surface: var(--navbar-c-bg, var(--vp-c-bg, #fff));
+$navbar-blur: saturate(150%) blur(12px);
+$browse-sticky-top: calc(var(--navbar-height, 3.6rem) + 0.5rem);
+$browse-date-width: calc(var(--browse-date-offset) - 0.9rem);
+$browse-source-size: 1rem;
+
+/* 長標籤折行：括號註記與資料來源共用。
+   max-content 讓標籤成為不可分割的原子盒，同行放不下就整組移到下一行；
+   max-width 保證再長也只在組內折行，不會溢出欄位或跨過軸線。 */
+@mixin browse-atom-wrap {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

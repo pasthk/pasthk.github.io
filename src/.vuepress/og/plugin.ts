@@ -1,4 +1,13 @@
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  readdir,
+  stat,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
@@ -9,7 +18,7 @@ import { chapterOfPath, pathSegments } from "../chapters.js";
 import { firstClause, normalizeSpace } from "../format.js";
 import { mapInBatches } from "../utils.js";
 import { citationSummary } from "../page-meta.js";
-import { HOST, ogFileName, SITE_NAME, SITE_NAME_EN } from "../site.js";
+import { HOST, ogFileName, SITE_NAME, SITE_NAME_EN, SITE_TAGLINE } from "../site.js";
 import {
   buildCardSvg,
   CARD_FONT_FAMILY,
@@ -28,11 +37,7 @@ const FONT_FILES = [
   join(FONT_DIR, "noto-serif-tc-700.ttf"),
 ];
 
-function buildContent(
-  page: Page,
-  raw: string,
-  childCount: number,
-): CardContent {
+function buildContent(page: Page, childCount: number): CardContent {
   if (page.path === "/") {
     return {
       title: SITE_NAME,
@@ -50,8 +55,10 @@ function buildContent(
       ? page.frontmatter.description
       : "";
 
+  /* page.content 已去除 frontmatter 並保留 <ReferenceBox> 等元件標記，
+     不必再逐頁 readFile 原始 Markdown。 */
   const meta =
-    citationSummary(raw) ||
+    citationSummary(page.content) ||
     (childCount > 0 ? `收錄 ${childCount} 篇文獻` : undefined) ||
     (typeof page.frontmatter.datePublished === "string"
       ? page.frontmatter.datePublished
@@ -68,11 +75,15 @@ function buildContent(
   };
 }
 
-async function fontOptions() {
+async function fontOptions(): Promise<{
+  fontFiles?: string[];
+  loadSystemFonts?: boolean;
+  defaultFontFamily?: string;
+}> {
   const present = await Promise.all(
     FONT_FILES.map(async (file) => {
       try {
-        await access(file);
+        await stat(file);
 
         return file;
       } catch {
@@ -96,6 +107,19 @@ async function fontOptions() {
   return { loadSystemFonts: true };
 }
 
+/** 字型內容以其雜湊加入快取鍵：重建子集字型後會自動重繪全部卡片 */
+async function fontSignature(font: {
+  fontFiles?: string[];
+}): Promise<string> {
+  if (!font.fontFiles) return "system";
+
+  const hash = createHash("sha256");
+
+  for (const file of font.fontFiles) hash.update(await readFile(file));
+
+  return hash.digest("hex");
+}
+
 async function loadCoverage(): Promise<Set<number> | undefined> {
   try {
     const raw = await readFile(join(FONT_DIR, "coverage.json"), "utf8");
@@ -111,8 +135,12 @@ export const ogImagePlugin = (): Plugin => ({
 
   async onGenerated(app: App): Promise<void> {
     const outDir = app.dir.dest("og");
+    const cacheDir = app.dir.cache("og");
 
-    await mkdir(outDir, { recursive: true });
+    await Promise.all([
+      mkdir(outDir, { recursive: true }),
+      mkdir(cacheDir, { recursive: true }),
+    ]);
 
     const coverage = await loadCoverage();
     const uncovered: string[] = [];
@@ -135,37 +163,33 @@ export const ogImagePlugin = (): Plugin => ({
     }
 
     const font = await fontOptions();
-
+    const signature = await fontSignature(font);
     const pages = app.pages.filter((page) => page.frontmatter.sitemap !== false);
-
-    const raws = await Promise.all(
-      pages.map(async (page): Promise<string> => {
-        try {
-          return page.filePath ? await readFile(page.filePath, "utf8") : "";
-        } catch {
-          return "";
-        }
-      }),
-    );
+    const keep = new Set<string>();
 
     let total = 0;
+    let reused = 0;
 
     // 字型渲染是同步 CPU，寫檔才是可重疊的部分；分批併發避免逐張等待磁碟。
+    // 卡片文字（SVG）＋字型內容不變時直接複用快取，典型提交只重繪少數幾張。
     await mapInBatches(
       pages,
-      async (page, index) => {
-        const content = buildContent(
-          page,
-          raws[index],
-          childCounts.get(page.path) ?? 0,
-        );
+      async (page) => {
+        const content = buildContent(page, childCounts.get(page.path) ?? 0);
+        const svg = buildCardSvg({
+          header: SITE_NAME,
+          footer: HOST,
+          ...content,
+        });
 
         if (coverage) {
           const text = [
+            content.header ?? SITE_NAME,
+            content.section,
             content.title,
             content.meta,
-            content.section,
-            content.header,
+            HOST,
+            SITE_TAGLINE,
           ]
             .filter(Boolean)
             .join("");
@@ -176,35 +200,63 @@ export const ogImagePlugin = (): Plugin => ({
           if (gaps.length) uncovered.push(`${page.path} → ${gaps.join("")}`);
         }
 
-        const svg = buildCardSvg({
-          header: SITE_NAME,
-          footer: HOST,
-          ...content,
-        });
+        const fileName = ogFileName(page.path);
+        const key = createHash("sha256")
+          .update(svg)
+          .update("\0")
+          .update(signature)
+          .digest("hex")
+          .slice(0, 16);
+        const cacheName = `${fileName.slice(0, -4)}-${key}.png`;
+        const cacheFile = join(cacheDir, cacheName);
 
-        const png = new Resvg(svg, { background: "#ffffff", font })
-          .render()
-          .asPng();
+        keep.add(cacheName);
 
-        await writeFile(join(outDir, ogFileName(page.path)), png);
+        let cached = false;
 
-        total += png.length;
+        try {
+          await stat(cacheFile);
+          cached = true;
+        } catch {
+          const png = new Resvg(svg, { background: "#ffffff", font })
+            .render()
+            .asPng();
+
+          await writeFile(cacheFile, png);
+        }
+
+        if (cached) reused += 1;
+
+        const dest = join(outDir, fileName);
+
+        await copyFile(cacheFile, dest);
+        total += (await stat(dest)).size;
       },
       8,
     );
 
+    // 清掉內容或字型變更前的舊快取，避免 .cache 無限膨脹
+    for (const name of await readdir(cacheDir)) {
+      if (name.endsWith(".png") && !keep.has(name)) {
+        await unlink(join(cacheDir, name));
+      }
+    }
+
     const mode = "fontFiles" in font ? "子集字型" : "系統字型";
     const skipped = app.pages.length - pages.length;
     const skipNote = skipped > 0 ? `，跳過 ${skipped} 個空殼頁` : "";
+    const cacheNote = reused > 0 ? `，${reused} 張複用快取` : "";
 
     success(
-      `生成 ${pages.length} 張 PNG（${mode}，共 ${Math.round(total / 1024)} KB${skipNote}）→ ${outDir}`,
+      `生成 ${pages.length} 張 PNG（${mode}，共 ${Math.round(total / 1024)} KB${cacheNote}${skipNote}）→ ${outDir}`,
     );
 
     if (uncovered.length) {
-      warn(
-        `OG 卡片有 ${uncovered.length} 頁用到子集字型以外的字元，會顯示為方框。` +
-          `請執行 npm run docs:og-fonts 重建子集後再建置：\n  ${uncovered.join("\n  ")}`,
+      throw new Error(
+        `OG 卡片有 ${uncovered.length} 頁用到子集字型以外的字元，會顯示為方框。請先安裝字型來源包並重建子集後再建置：\n` +
+          `  npm i -D @fontsource/noto-serif-tc @fontsource/noto-serif-sc\n` +
+          `  npm run docs:og-fonts\n` +
+          `  ${uncovered.join("\n  ")}`,
       );
     }
   },

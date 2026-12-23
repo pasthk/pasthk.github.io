@@ -1,9 +1,8 @@
 ---
 title: 颶風又有襲港勢
 date: 2026-12-14
-dateCreated: "2026-12-14"
 datePublished: "1936-08-13"
-description: 
+description: 《香港華字日報》1936年8月13日報道天文台先後兩次發布颶風位置，指風暴由北緯20度、東經120度移近東沙島東南海面，風力中心周圍30海哩，遂於下午5時05分懸出一號風球，原文刊於第2張第3頁。
 excerpted: true
 proofread: false
 ---

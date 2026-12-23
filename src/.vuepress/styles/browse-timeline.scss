@@ -1,0 +1,300 @@
+@use "tokens" as *;
+
+/* 文獻綜覽：資料時間軸，與「相關文獻」時間軸共用同一視覺語言 */
+.browse-timeline {
+  --browse-date-offset: 10.5rem;
+  /* 年份標題左欄比事件日期欄多出的寬度，用來容納「公元前5000年」這類長年份 */
+  --browse-year-extra: 2.5rem;
+
+  margin: 0.75rem 0 1.5rem var(--browse-date-offset);
+  padding: 0;
+  border-left: 1px solid var(--vp-c-border, #d8d8d8);
+
+  /* 年份標題貼頂：樣式仿 TOC「此頁內容」，捲動時由下一節推走並換成對應年份 */
+  h2 {
+    position: sticky;
+    top: $browse-sticky-top;
+    z-index: 2;
+    /* 以 #_1874年 這類深層連結跳轉時，標題不要被固定導覽列蓋住 */
+    scroll-margin-top: $browse-sticky-top;
+
+    /* 兩欄：左欄日期貼軸右對齊，右欄括號註記貼軸左對齊，實心圓點落在
+       兩欄之間。欄寬與間距相加後，右欄起點正好在軸線右 1.15rem，與事件
+       標題同一個左緣。註記垂直居中，與圓點同一水平線。 */
+    display: grid;
+    grid-template-columns:
+      calc(var(--browse-date-offset) - 0.9rem + var(--browse-year-extra))
+      minmax(0, 1fr);
+    column-gap: 2.05rem;
+    align-items: center;
+
+    /* 負 margin 讓貼頂底色與左欄一起長到軸線左側 */
+    margin: 0 0 0 calc(-1 * var(--browse-date-offset) - var(--browse-year-extra));
+    padding: 0;
+
+    border: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    /* 收緊行高讓貼頂色塊上下更貼近文字（原 1.7 會多出約 8px 上下留白） */
+    line-height: 1.4;
+
+    background: $navbar-surface;
+    backdrop-filter: $navbar-blur;
+  }
+
+  /* 年份之間的留白放在 section 內（ul 的 padding），貼頂切換才不會出現無標題的空檔 */
+  .browse-year {
+    margin: 0;
+  }
+
+  /* 左欄年份為純文字（無錨點連結）：不可點、不可拖選，右對齊貼近軸線。
+     長年份須在欄內換行；nowrap 會向右溢出跨過軸線與圓點，故用 normal + anywhere。 */
+  h2 .browse-year-label {
+    display: block;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  /* 右欄：Markdown 以 `|` 分隔的備註（年號、朝代、分期）。字級與行高刻意
+     不加修飾，直接沿用 H2，兩欄看起來才是同一個標題的兩半。 */
+  h2 .browse-year-side {
+    display: block;
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  /* 時段日期在左欄自成兩行：「起年」一行，「至 + 止年」一行，與事件日期欄
+     的跨期寫法同構；「至」沿用事件日期欄的處理（0.85em、對比 0.55），
+     讓兩端年份成為視覺主體。間距用 rem，不隨字級縮小。 */
+  h2 .browse-year-end {
+    display: block;
+  }
+
+  h2 .browse-year-sep {
+    margin-right: 0.4rem;
+    font-size: 0.85em;
+    opacity: 0.55;
+  }
+
+  /* 括號註記整組自動換行，折行策略見 browse-atom-wrap。僅用於事件日期欄
+     （年份標題的右欄由 `|` 分隔、字級與左欄相同，不再套這條）。
+     括號字級與「資料來源」一致，共用 $browse-source-size。 */
+  .browse-note {
+    @include browse-atom-wrap;
+    font-size: $browse-source-size;
+  }
+
+  // 年份實心點與條目空心點共用的圓點骨架
+  h2::before,
+  li::before {
+    content: "";
+    position: absolute;
+    transform: translateY(-50%);
+    box-sizing: border-box;
+    border-radius: 50%;
+  }
+
+  /* 年份節點：實心圓點，隨 H2 字號垂直置中；h2 左緣在軸線左
+     (日期欄 + 年份欄加寬)，故要加回加寬量才落在軸線上 */
+  h2::before {
+    top: 50%;
+    left: calc(var(--browse-date-offset) + var(--browse-year-extra) - 6px);
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--vp-c-text, #000);
+    background: var(--vp-c-text, #000);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0 0 1.3rem;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    /* 包住浮動日期：長日期換行時條目會長高，不會壓到下一則 */
+    display: flow-root;
+    margin: 0;
+    padding: 0.28rem 0 0.28rem 1.15rem;
+    line-height: 1.7;
+    text-align: start;
+  }
+
+  /* 條目節點：空心圓點，相對第一行標題垂直置中 */
+  li::before {
+    top: calc(0.28rem + 0.85em);
+    left: -4px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--vp-c-text-mute, #888);
+    background: var(--vp-c-bg, #fff);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* 日期欄置於軸線左側，右對齊貼近軸線；字號與條目標題一致，同一日期只出現一次。
+   改用浮動而非絕對定位：長日期可在欄內換行，並由 li 的 flow-root 撐高條目，
+   不會向右溢出與標題疊字，也不會往下壓到下一則。 */
+.browse-timeline-date {
+  float: left;
+  width: $browse-date-width;
+  /* 從內容起點（軸線 + 1.15rem）拉回軸線左側的日期欄 */
+  margin: 0 0 0 calc(-1 * var(--browse-date-offset) - 1.15rem);
+  font-size: inherit;
+  line-height: 1.7;
+  color: var(--vp-c-text-mute);
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 資料來源（報刊／出版者名稱），置於條目標題右側。
+   改用與括號註記相同的原子盒折行：短來源維持同行，過長（如英文刊名）
+   先整組移到下一行、再於組內折行，不再以 nowrap 溢出欄位。 */
+.browse-timeline-source {
+  @include browse-atom-wrap;
+  margin-left: 0.5rem;
+  /* max-width 需扣掉自身左邊界，否則換行獨佔一列時會水平溢出 0.5rem */
+  max-width: calc(100% - 0.5rem);
+  font-size: $browse-source-size;
+  color: var(--vp-c-text-mute);
+  opacity: 0.75;
+}
+
+/* 跨期事件（有起訖日期）：日期欄由單行擴為兩行 —— 起始日期在上，
+   「至 + 結束日期」在下，兩行都右對齊貼近軸線，仍是「起 至 止」一組。
+   行高收緊，避免兩行把條目拉得比實際內容高太多。 */
+.browse-timeline-date.browse-timeline-range {
+  line-height: 1.5;
+}
+
+.browse-timeline-range > .browse-range-start,
+.browse-timeline-range > .browse-range-end {
+  display: block;
+}
+
+/* 連接詞縮小並降低對比，讓兩端日期成為視覺主體；與結束日期之間留足
+   間距（間距用 rem 而非 em，才不會跟著縮小的字號一起變窄）。
+   字號用 em：0.85em 讓「至」與日期文字維持固定比例。基準是日期欄字號，
+   而日期欄在桌面與窄屏皆繼承條目正文字號（未分斷點調整），故橫豎屏
+   算出的像素值相同；窄屏不再另設字號，共用此值。
+   注意「至」嵌在 .browse-range-end 之內，故用後代選擇器而非 >。 */
+.browse-timeline-range .browse-range-sep {
+  margin-right: 0.5rem;
+  font-size: 0.85em;
+  opacity: 0.55;
+}
+
+/* 跨期事件的軸線節點由空心圓點改為短豎條，示意事件持續一段時間。
+   以 :has() 判斷；不支援的瀏覽器退回圓點，資訊仍完整表達於日期欄。 */
+@supports selector(:has(*)) {
+  .browse-timeline li:has(.browse-timeline-range)::before {
+    width: 3px;
+    height: 1.25rem;
+    border: 0;
+    border-radius: 1px;
+    background: var(--vp-c-text-mute, #888);
+    opacity: 0.7;
+  }
+}
+
+@media (max-width: 719px) {
+  .browse-timeline {
+    --browse-mobile-date-width: 5rem;
+    --browse-mobile-indent: calc(1.65rem + var(--browse-mobile-date-width));
+
+    margin-left: 0;
+  }
+
+  /* 窄屏沒有軸線左側的日期欄：改在軸線右側留固定寬度。
+     同一日期只輸出一次，後續條目沒有日期元素，標題左緣才會全部對齊。 */
+  .browse-timeline li {
+    padding-left: var(--browse-mobile-indent);
+  }
+
+  /* 浮動日期拉回軸線右側 1.15rem；其餘樣式沿用上方基礎規則 */
+  .browse-timeline-date {
+    width: var(--browse-mobile-date-width);
+    margin-left: calc(1.15rem - var(--browse-mobile-indent));
+    text-align: start;
+  }
+
+  /* 窄屏無左側日期欄，年份回到軸線右側；兩欄改回單欄，止年接在年份之後 */
+  .browse-timeline h2 {
+    display: block;
+    margin-left: 0;
+    padding-left: 1.15rem;
+  }
+
+  .browse-timeline h2::before {
+    left: -6px;
+  }
+
+  /* 窄屏改回單欄：年份與「至 止年」同一行，label 需轉回行內才不會先占滿一行 */
+  .browse-timeline h2 .browse-year-label {
+    display: inline;
+    width: auto;
+    margin-left: 0;
+    text-align: start;
+  }
+
+  /* 單欄時日期回到一行，年份與年號之間用一個全角空格（U+3000）隔開，不用
+     margin：全角空格隨字級縮放，寬度與漢字字距一致。空格掛在年份之後而非
+     年號之前——年號放不下而整塊換行時，空格留在上一行末尾，第二行才不會
+     莫名縮進一格。桌上版兩欄不套此規則，備註開頭不會多一個空白。
+     備註仍用 inline-block 自成一個盒子：整行放不下時它整塊跳到下一行，
+     不會把「新石器時代」拆成「新石器時／代」；真的比一行還寬時仍可內部
+     換行。 */
+  .browse-timeline h2 .browse-year-label::after {
+    content: "\3000";
+  }
+
+  .browse-timeline h2 .browse-year-side {
+    display: inline-block;
+  }
+
+  .browse-timeline h2 .browse-year-end {
+    display: inline;
+    margin-left: 0.4rem;
+  }
+
+  /* 窄屏日期欄僅 5rem，放不下「1928年10月」這類跨年寫法（會被拆成兩行、
+     「至」字擠成一團），也放不下「公元前1300年」這類長年份。兩種情形都改為
+     獨占一行、落在標題之前：取消浮動並改回 block，再以負 margin 抵銷日期欄
+     內距，讓這一行從軸線右側起排；標題仍留在原內距，與上下條目的標題左緣
+     對齊。長年份由 timeline.ts 依估計寬度加上 .browse-timeline-long。
+     不支援 :has() 時退回桌上版的兩行日期欄。 */
+  @supports selector(:has(*)) {
+    .browse-timeline-date.browse-timeline-range,
+    .browse-timeline-date.browse-timeline-long {
+      display: block;
+      float: none;
+      width: auto;
+      margin: 0 0 0.15rem calc(1.15rem - var(--browse-mobile-indent));
+      line-height: 1.6;
+      text-align: start;
+    }
+
+    .browse-timeline-range > .browse-range-start,
+    .browse-timeline-range > .browse-range-end {
+      display: inline;
+    }
+
+    /* 只補 inline 排版時的左右間距；字號與對比沿用基礎規則，
+       橫豎屏才會呈現同一個「至」 */
+    .browse-timeline-range .browse-range-sep {
+      margin: 0 0.5rem;
+    }
+  }
+}

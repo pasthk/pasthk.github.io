@@ -1,9 +1,8 @@
 ---
 title: 颶風已向汕頭吹去
 date: 2026-12-06
-dateCreated: "2026-12-06"
 datePublished: "1936-08-02"
-description: 
+description: 《香港華字日報》1936年8月2日報道颶風經東沙島轉向汕頭，七號風球仍未除下，本港入夜雷電交作、大雨傾盆，渡海小輪搭客銳減，內河輪先後駛往避風，沿海店舖安放水閘，幸無意外，原文刊於第2張第3頁。
 excerpted: true
 proofread: false
 ---

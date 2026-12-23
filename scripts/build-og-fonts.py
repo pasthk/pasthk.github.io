@@ -1,3 +1,10 @@
+"""重建 OG 卡片子集字型（400／700 兩級字重）與覆蓋表 coverage.json。
+
+字型來源包只用於這裡，不列入 package.json（兩個套件在 node_modules 約 167 MB）；
+重建前先安裝：
+    npm i -D @fontsource/noto-serif-tc @fontsource/noto-serif-sc
+    npm run docs:og-fonts
+"""
 
 import glob
 import json
@@ -11,14 +18,9 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_ROOT = os.path.join(ROOT, "node_modules", "@fontsource")
 FONT_OUT = os.path.join(ROOT, "src", ".vuepress", "og", "fonts")
-TMP = os.path.join(ROOT, ".workbuddy-ai", "tmp")
+CACHE = os.path.join(ROOT, ".workbuddy-ai", "tmp", "og-font-cache")
 
 WEIGHTS = ("700", "400")
-
-PRIMARY = (
-    ("noto-serif-tc", "chinese-traditional"),
-    ("noto-serif-sc", "chinese-simplified"),
-)
 
 FIXED_TEXT = (
     "香港文獻類編認識，從文獻開始www.pasthk.com"
@@ -55,99 +57,93 @@ def collect_chars() -> set:
     return chars
 
 
-def to_ttf(package: str, subset: str, weight: str) -> str | None:
-    src = os.path.join(
-        FONT_ROOT, package, "files", f"{package}-{subset}-{weight}-normal.woff2"
+def woff2_files(weight: str) -> list[str]:
+    return sorted(
+        glob.glob(
+            os.path.join(
+                FONT_ROOT, "noto-serif-tc", "files", f"*-{weight}-normal.woff2"
+            )
+        )
+        + glob.glob(
+            os.path.join(
+                FONT_ROOT, "noto-serif-sc", "files", f"*-{weight}-normal.woff2"
+            )
+        )
     )
 
-    if not os.path.exists(src):
-        return None
 
-    dst = os.path.join(TMP, f"merge-{package}-{subset}-{weight}.ttf")
-    os.makedirs(TMP, exist_ok=True)
+def cmap_of(path: str) -> set[int]:
+    with TTFont(path, lazy=True) as font:
+        return set(font.getBestCmap())
 
-    font = TTFont(src)
-    font.flavor = None
-    font.save(dst)
+
+def cached_ttf(path: str) -> str:
+    """woff2 → ttf 以原始檔 mtime＋大小為鍵快取，重跑時不必重解壓，也不必批次刪檔。"""
+    stat = os.stat(path)
+    name = (
+        os.path.basename(path)[: -len(".woff2")]
+        + f"-{stat.st_mtime_ns}-{stat.st_size}.ttf"
+    )
+    dst = os.path.join(CACHE, name)
+
+    if not os.path.exists(dst):
+        os.makedirs(CACHE, exist_ok=True)
+        with TTFont(path) as font:
+            font.flavor = None
+            font.save(dst)
 
     return dst
 
 
-def unicode_ranges(spec: str) -> list[tuple[int, int]]:
-    ranges = []
-
-    for part in spec.split(","):
-        part = part.strip()
-
-        if not part.startswith("U+"):
-            continue
-
-        body = part[2:]
-
-        if "-" in body:
-            low, high = body.split("-")
-            ranges.append((int(low, 16), int(high, 16)))
-        else:
-            value = int(body, 16)
-            ranges.append((value, value))
-
-    return ranges
-
-
-def subsets_covering(char: str, table: dict) -> list[str]:
-    cp = ord(char)
-    hits = []
-
-    for key, spec in table.items():
-        if any(low <= cp <= high for low, high in unicode_ranges(spec)):
-            hits.append(key)
-
-    return hits
-
-
 def build_weight(weight: str, chars: set) -> TTFont:
-    paths = []
+    primary = [
+        os.path.join(
+            FONT_ROOT,
+            "noto-serif-tc",
+            "files",
+            f"noto-serif-tc-chinese-traditional-{weight}-normal.woff2",
+        ),
+        os.path.join(
+            FONT_ROOT,
+            "noto-serif-sc",
+            "files",
+            f"noto-serif-sc-chinese-simplified-{weight}-normal.woff2",
+        ),
+    ]
 
-    for package, subset in PRIMARY:
-        path = to_ttf(package, subset, weight)
-
-        if path is None:
+    for path in primary:
+        if not os.path.exists(path):
             sys.exit(
-                f"找不到主檔：{package}/{subset}\n"
+                f"找不到主檔：{path}\n"
                 "請先執行 npm i -D @fontsource/noto-serif-tc @fontsource/noto-serif-sc"
             )
 
-        paths.append(path)
-
-    merged = Merger().merge(paths)
-    cmap = merged.getBestCmap()
+    paths = [cached_ttf(path) for path in primary]
+    cmap = set().union(*(cmap_of(path) for path in primary))
     missing = sorted(c for c in chars if c.strip() and ord(c) not in cmap)
 
-    print(f"  {weight}: 主檔缺 {len(missing)} 字，從子集補齊")
+    print(f"  {weight}: 主檔缺 {len(missing)} 字，從其餘子集補齊")
 
-    table = json.load(
-        open(os.path.join(FONT_ROOT, "noto-serif-tc", "unicode.json"), encoding="utf-8")
-    )
-    needed: set[str] = set()
+    # @fontsource 的 unicode.json 與實際子集檔編號會失同步，直接以各檔真實 cmap 為準
+    extra: list[str] = []
+    found: set[int] = set()
 
-    for char in missing:
-        needed.update(subsets_covering(char, table))
+    for path in woff2_files(weight):
+        if path in primary:
+            continue
 
-    extra_paths = []
+        hits = [
+            c
+            for c in missing
+            if ord(c) not in found and ord(c) in cmap_of(path)
+        ]
 
-    for subset in sorted(needed):
-        path = to_ttf("noto-serif-tc", subset.strip("[]"), weight)
+        if hits:
+            found.update(ord(c) for c in hits)
+            extra.append(path)
 
-        if path:
-            extra_paths.append(path)
-
-    if extra_paths:
-        merged = Merger().merge([*paths, *extra_paths])
-        cmap = merged.getBestCmap()
-        still = [c for c in missing if ord(c) not in cmap]
-
-        if still:
-            print(f"    仍缺 {len(still)} 字：{''.join(still)}")
+    paths.extend(cached_ttf(path) for path in extra)
+    merged = Merger().merge(paths)
 
     options = Options()
     options.layout_features = []
@@ -158,11 +154,18 @@ def build_weight(weight: str, chars: set) -> TTFont:
     subsetter.populate(text="".join(sorted(chars)))
     subsetter.subset(merged)
 
-    for path in [*paths, *extra_paths]:
-        try:
-            os.remove(path)
-        except OSError:
-            pass
+    still = sorted(
+        c for c in chars if c.strip() and ord(c) not in merged.getBestCmap()
+    )
+
+    print(
+        f"    補入 {len(extra)} 個子集；仍缺 {len(still)} 字：{''.join(still)}"
+    )
+
+    # 固定時間戳，讓重跑腳本產出逐位元組相同的 TTF，避免無謂失效 OG 圖片快取
+    merged.recalcTimestamp = False
+    merged["head"].created = 0
+    merged["head"].modified = 0
 
     return merged
 
@@ -174,21 +177,24 @@ def main() -> None:
 
     os.makedirs(FONT_OUT, exist_ok=True)
 
-    coverage: list[int] = []
+    cmaps: dict[str, set[int]] = {}
 
     for weight in WEIGHTS:
         font = build_weight(weight, chars)
         font.flavor = None
         dst = os.path.join(FONT_OUT, f"noto-serif-tc-{weight}.ttf")
         font.save(dst)
-        coverage = sorted(font.getBestCmap())
+        cmaps[weight] = set(font.getBestCmap())
         print(f"    {os.path.getsize(dst) // 1024} KB → {dst}")
+
+    # 覆蓋表取兩級字重的交集，確保與兩份 TTF 完全一致、不會再失同步
+    coverage = sorted(cmaps["700"] & cmaps["400"])
 
     with open(os.path.join(FONT_OUT, "coverage.json"), "w", encoding="utf-8") as handle:
         json.dump(coverage, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")
 
-    print(f"    覆蓋 {len(coverage)} 個碼位 → coverage.json")
+    print(f"    覆蓋 {len(coverage)} 個碼位（400／700 交集）→ coverage.json")
     print("完成")
 
 

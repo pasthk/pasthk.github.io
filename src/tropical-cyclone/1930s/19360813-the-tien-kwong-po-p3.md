@@ -1,9 +1,8 @@
 ---
 title: 颶風警報　天文台昨懸出一號風球
 date: 2026-12-15
-dateCreated: "2026-12-15"
 datePublished: "1936-08-13"
-description: 
+description: 《天光報》1936年8月13日報道連日酷熱後天文台於下午5時10分懸出一號風球，指颶風在東沙島附近向西北偏西吹來，有侵襲本港之勢，隨即天氣驟轉、大雨傾盆且風勢頗烈，原文刊於第3版。
 excerpted: true
 proofread: false
 ---

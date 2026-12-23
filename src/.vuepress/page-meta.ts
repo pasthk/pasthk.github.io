@@ -100,8 +100,9 @@ export const isSourceDocument = (page: Page): boolean =>
 export const publishedDate = (page: Page): string | undefined =>
   asDate(frontmatterOf(page).datePublished);
 
+/** 收錄日期：以 frontmatter.date 為準，datePublished 另指原始文獻刊登日 */
 export const createdDate = (page: Page): string | undefined =>
-  asDate(frontmatterOf(page).dateCreated) ?? asDate(frontmatterOf(page).date);
+  asDate(frontmatterOf(page).date);
 
 export const canonicalUrl = (page: Page): string => absoluteUrl(page.path);
 

@@ -9,13 +9,18 @@ export interface TrailItem {
   link?: string;
 }
 
+/**
+ * 寫進 routeMeta 的壓縮格式：`[text]` 或 `[text, link]`。
+ * routeMeta 會內嵌進每頁必載的 app.js，用物件會多出重複的鍵名；
+ * 首頁固定由元件補上，不再逐頁重複儲存。解碼見 PageBreadCrumb.vue。
+ */
+export type BreadcrumbEntry = [text: string] | [text: string, link: string];
+
 type SidebarNode = {
   text?: string;
   link?: string;
   children?: (SidebarNode | string)[];
 };
-
-const HOME: TrailItem = { text: "首頁", link: "/" };
 
 /**
  * 未收進側欄的頁面（如編者檔案）可在 frontmatter 自備路徑：
@@ -198,18 +203,21 @@ export const breadcrumbTrails = (app: App): Map<string, TrailItem[]> => {
 
   for (const page of app.pages) {
     const own = declaredTrail(page);
-    const trail = [
-      HOME,
-      ...(own ?? buildTrail(page.path, index)),
-    ].filter((item) => item.link !== page.path);
+    const trail = (own ?? buildTrail(page.path, index))
+      .filter((item) => item.link !== page.path);
 
-    if (trail.length > 1) result.set(page.path, trail);
+    if (trail.length) result.set(page.path, trail);
   }
 
   trailCache.set(app, result);
 
   return result;
 };
+
+const encodeTrail = (trail: TrailItem[]): BreadcrumbEntry[] =>
+  trail.map((item) =>
+    item.link ? [item.text, item.link] : [item.text],
+  );
 
 export const breadcrumbPlugin = (): Plugin => ({
   name: "breadcrumb-trail",
@@ -220,7 +228,7 @@ export const breadcrumbPlugin = (): Plugin => ({
     for (const page of app.pages) {
       const trail = trails.get(page.path);
 
-      if (trail) page.routeMeta.breadcrumbTrail = trail;
+      if (trail) page.routeMeta.breadcrumbTrail = encodeTrail(trail);
     }
   },
 });

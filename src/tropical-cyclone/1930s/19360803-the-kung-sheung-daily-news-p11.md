@@ -1,9 +1,8 @@
 ---
 title: 七號風球昨已除下颶風掠過後海陸略受損失
 date: 2026-12-14
-dateCreated: "2026-12-14"
 datePublished: "1936-08-03"
-description: 
+description: 《工商日報》1936年8月3日報道七號風球除下後颶風掠過港外，本港雷電暴雨致大道中與跑馬地水浸、山泥阻塞九廣鐵路隧道，新國家醫院棚廠塌下壓斃女工許娣，電話與電車亦受影響，原文刊於第3張第1版。
 excerpted: true
 proofread: false
 ---

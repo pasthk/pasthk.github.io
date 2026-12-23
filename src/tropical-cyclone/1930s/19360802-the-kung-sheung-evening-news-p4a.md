@@ -1,9 +1,8 @@
 ---
 title: 昨宵狂風暴雨　山泥瀉下火車被阻
 date: 2026-12-09
-dateCreated: "2026-12-09"
 datePublished: "1936-08-02"
-description: 
+description: 《工商晚報》1936年8月2日報道颶風餘波引致狂風暴雨，各區低窪街道及九龍村落水浸，山泥沖下阻塞九廣鐵路，首班快車延至上午10時48分開行，24小時雨量達8寸7分4厘，七號風球於晨間除下，原文刊於第4版。
 excerpted: true
 proofread: false
 ---

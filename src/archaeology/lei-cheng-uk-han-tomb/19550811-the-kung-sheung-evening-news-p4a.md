@@ -2,7 +2,6 @@
 title: 李鄭屋村古墓　今晨續發掘
 toc: false
 date: 2026-10-04
-dateCreated: "2026-10-04"
 datePublished: "1955-08-11"
 description: 《工商晚報》1955年8月11日報道李鄭屋村古墓今晨繼續發掘，羅香林比較墓磚龍紋與廣州漢墓，林仰山提出古墓或曾遭盜掘、為假塚或衣冠塚，出土古物送港大陳列供鑑閱。
 excerpted: true

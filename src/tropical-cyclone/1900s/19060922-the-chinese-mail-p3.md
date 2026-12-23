@@ -2,7 +2,6 @@
 title: 風災三續
 toc: false
 date: 2026-11-09
-dateCreated: "2026-11-09"
 datePublished: "1906-09-22"
 description: 《香港華字日報》1906年9月22日刊出丙午風災第三篇續報，記風息後港海浮屍與破船待清理、水師與工人沿岸打撈、西營盤報失船隻及九龍倉對岸物業損失，並載乘危搶奪者三十餘人各被判罰。
 excerpted: true

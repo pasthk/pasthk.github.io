@@ -24,7 +24,7 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
    兩份都在輸出裡，這裡只切換 <html data-pf-lang>，由 CSS 決定顯示哪一份：
    不必重繪頁面，伺服器端渲染的正文也照樣完整。
    刻意不改 <html lang>：瀏覽器按元素語言挑 serif 的實際字體，改了連導覽列、
-   側邊欄的中文也會跟著換；語言只由正文容器的 lang 屬性決定（見 index.scss）。
+   側邊欄的中文也會跟著換；語言只由正文容器的 lang 屬性決定（見 styles/portfolio.scss）。
    選擇記在 localStorage；帶 ?lang=en（或 ?lang=zh）進來時以網址為準。 */
 const STORAGE_KEY = "pf-lang";
 

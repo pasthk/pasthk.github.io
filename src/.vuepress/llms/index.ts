@@ -104,7 +104,7 @@ ${SITE_NAME}，${HOSTNAME}/archaeology/lei-cheng-uk-han-tomb/19550810-wah-kiu-ya
 - 篇名 → 頁面的 \`h1\` 或 \`og:title\`
 - 報刊名稱、日期、版次 → 頁面的 \`datePublished\` 與引用字串
 - 原始文獻日期 → \`datePublished\`（史料出版日，非本站上線日）
-- 本站收錄日期 → \`dateCreated\`
+- 本站收錄日期 → \`date\`（JSON-LD 以 \`dateCreated\` 標示）
 
 **純文字版的來源區塊**
 

@@ -7,7 +7,7 @@ import type { Plugin } from "vuepress/core";
  * Portfolio 版式的 Markdown 容器。
  *
  * 目的：讓 `team.md` 與 `team/*.md` 用 Markdown 撰寫，而輸出的 HTML 與原本手寫
- * 的 `<div class="pf-…">` 完全相同，樣式（index.scss 的 pf- 版式基元）不必改動。
+ * 的 `<div class="pf-…">` 完全相同，樣式（styles/portfolio.scss 的 pf- 版式基元）不必改動。
  *
  * 語法一律是 `::: 名稱` 開頭、`:::` 結尾，內層寫普通 Markdown：
  *
@@ -39,7 +39,7 @@ import type { Plugin } from "vuepress/core";
  * - `steps`：清單原樣輸出，只補上 `tm-steps` 類名，清單項內照常寫
  *   `**標題**說明`。
  * - `lang`：`::: lang zh` 與 `::: lang en` 各包一份全文，內層照常寫上述容器與標題。
- *   兩份都會輸出，由 CSS 依 <html data-pf-lang> 只顯示一份（見 index.scss 的
+ *   兩份都會輸出，由 CSS 依 <html data-pf-lang> 只顯示一份（見 styles/portfolio.scss 的
  *   .pf-lang）。包裝層只影響直屬選擇器，故 h2 分割線另補一條 .pf-lang 版。
  *
  * 之所以自行解析而不引入 markdown-it-container：本專案的容器都不需要嵌套，

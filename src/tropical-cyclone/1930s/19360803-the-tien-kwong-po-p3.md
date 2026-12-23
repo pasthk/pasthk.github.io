@@ -1,9 +1,8 @@
 ---
 title: 颶風掠過　七號風球昨晨除下　本港略受損失
 date: 2026-12-14
-dateCreated: "2026-12-14"
 datePublished: "1936-08-03"
-description: 
+description: 《天光報》1936年8月3日報道颶風轉向汕頭、七號風球於晨間撤銷，瑪麗皇后醫院工人棚廠被風雨壓塌致女工許娣斃命，九龍塘隧道山泥堵塞令首班快車延期，電話線受損，九龍村落水浸，原文刊於第3版。
 excerpted: true
 proofread: false
 ---

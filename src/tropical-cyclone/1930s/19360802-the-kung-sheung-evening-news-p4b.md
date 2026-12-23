@@ -1,9 +1,8 @@
 ---
 title: 今晨大雨如注
 date: 2026-12-09
-dateCreated: "2026-12-09"
 datePublished: "1936-08-02"
-description: 
+description: 《工商晚報》1936年8月2日報道薄扶林道新國家醫院工人棚廠因大雨致貯泥台塌下，女工許娣避雨時被壓斃，另有工人林華腰部受傷，中央滅火局派滅火車三輛到場搶救，工務局以杉木撑持棚廠，原文刊於第4版。
 excerpted: true
 proofread: false
 ---

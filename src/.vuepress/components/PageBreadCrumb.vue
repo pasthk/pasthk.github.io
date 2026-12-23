@@ -8,13 +8,27 @@ defineOptions({ inheritAttrs: false });
 const route = useRoute();
 const { frontmatter, themeLocale } = useData();
 
+const HOME = { text: "首頁", link: "/" };
+
+/** routeMeta 只存 `[text]`／`[text, link]` 元組（見 breadcrumb.ts），這裡還原並補回首頁 */
+const decodeTrail = (raw) =>
+  Array.isArray(raw)
+    ? raw.map((entry) =>
+        Array.isArray(entry)
+          ? entry[1]
+            ? { text: entry[0], link: entry[1] }
+            : { text: entry[0] }
+          : entry,
+      )
+    : [];
+
 const trail = computed(() => {
   const enabled =
     frontmatter.value.breadcrumb ?? themeLocale.value.breadcrumb ?? true;
   if (!enabled) return [];
 
-  const items = route.meta?.breadcrumbTrail;
-  return Array.isArray(items) ? items : [];
+  const items = decodeTrail(route.meta?.breadcrumbTrail);
+  return items.length ? [HOME, ...items] : [];
 });
 </script>
 

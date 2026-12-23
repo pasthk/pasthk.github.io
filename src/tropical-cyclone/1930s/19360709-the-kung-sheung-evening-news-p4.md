@@ -2,7 +2,6 @@
 title: 颶風已迫近本港
 toc: false
 date: 2026-12-03
-dateCreated: "2026-12-03"
 datePublished: "1936-07-09"
 description: 《工商晚報》1936年7月9日報道天文台上午9時25分懸一號風球，引小呂宋天文台稱颶風在東經117度、北緯19度向西北偏西移動，若方向不變將吹襲本港南方，原文刊於第4版。
 excerpted: true

@@ -2,9 +2,8 @@
 title: 颶風離港南僅百里
 toc: false
 date: 2026-12-15
-dateCreated: "2026-12-15"
 datePublished: "1936-08-13"
-description: 
+description: 《工商晚報》1936年8月13日報道天文台清晨4時12分改懸七號風球，稱颶風距本港東南約100英里、每小時風速達59英里，船艇紛駛往銅鑼灣與油蔴地避風塘，長洲小輪停航，軍艦移往昂船洲，原文刊於第4版。
 excerpted: true
 proofread: false
 ---
