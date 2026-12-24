@@ -370,7 +370,8 @@ jobs:
           node --input-type=module <<'NODE'
           import { reportSubmission } from "./.github/url-submission.mjs";
 
-          const BATCH_SIZE = 10;
+          // 百度普通收录 API 單次最多 2000 條；每日配額以回應的 remain 為準
+          const BATCH_SIZE = 2000;
 
           let status = "ok";
           let detail = "";
