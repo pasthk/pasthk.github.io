@@ -2,30 +2,34 @@
 #
 # 本站是原創編纂的香港史料索引，彙整報刊、公報與研究文獻並標明出處，全文以
 # 伺服器端渲染的靜態 HTML 提供，不依賴 JavaScript 即可取得完整正文。歡迎搜尋
-# 引擎與各 AI 引擎檢索、索引、引用、訓練；原始文獻頁底部皆附可直接複製的引用字串。
+# 引擎與各 AI 引擎檢索、索引、引用、訓練；附錄史料引文的文獻頁底部皆附可直接複製的引用字串。
 #
-# 給爬蟲的四個入口（都在 Allow: / 範圍內，無需另外授權）：
+# 給爬蟲的四個入口（都無需另外授權）：
 #   全站索引   https://www.pasthk.com/llms.txt          各頁標題、簡述與分類
 #   全站全文   https://www.pasthk.com/llms-full.txt     全站純文字合併單檔
-#   逐頁鏡像   任一 .html 的同名 .md                    只含正文，最省 token 的取法
 #   站點地圖   https://www.pasthk.com/sitemap.xml       含 lastmod
+#   逐頁鏡像   任一 .html 的同名 .md                    含來源區塊、引用字串與正文
+#
+# 前三項所有爬蟲皆可讀（Allow: /）；.md 鏡像僅下方「AI 搜尋索引」「按需取回」
+# 「AI 訓練」等只設 Allow: / 的爬蟲可讀。通用爬蟲（含 Googlebot、bingbot、
+# Baiduspider）與 Google 廣告爬蟲皆受 Disallow: /*.md$ 限制；
+# Google-Extended、Applebot-Extended 為權杖，不發出 HTTP 請求。
 #
 # 本檔不設 Crawl-delay：站點為靜態檔，請以合理頻率抓取即可；要一次補齊
 # 全站內容，抓 llms-full.txt 比分頁逐個抓取 HTML 更省請求。
 
+# .md 是對應 .html 的純文字鏡像，含來源區塊、引用字串與正文。不讓通用爬蟲
+# 與 Google 廣告爬蟲抓取，避免重複副本分散排名；下方只設 Allow: / 的 AI 引擎
+# 各自成組、不受此限——讓它們用最省的格式取全文，是本站願意付出的成本。
 User-agent: *
-Allow: /
-
-# .md 是對應 .html 的純文字鏡像，內容相同。通用爬蟲不收錄，避免重複內容
-# 分散排名；下面逐一列名的 AI 引擎各自成組（只有 Allow: /），不受此限——
-# 讓它們用最省的格式取全文，是本站願意付出的成本。
 Disallow: /*.md$
+Allow: /
 
 # --- Google 廣告審核／品質爬蟲 ---
 # Google「特殊情況檢索器」官方文件：AdsBot 與 Mediapartners-Google 會忽略
 # 全域 User-agent: * 的規則，必須逐一列名才生效。廣告程式碼只存在於 .html，
 # 這裡明確允許讀取，並與通用爬蟲一致排除 .md 純文字鏡像，避免廣告爬蟲把
-# 內容相同的副本誤判為重複內容。缺少本節時爬蟲不受任何規則約束（等同全允許）。
+# 鏡像副本誤判為重複內容。缺少本節時爬蟲不受任何規則約束（等同全允許）。
 User-agent: AdsBot-Google
 Allow: /
 Disallow: /*.md$
@@ -39,7 +43,9 @@ Allow: /
 Disallow: /*.md$
 
 # --- AI 搜尋索引（決定會不會出現在生成式搜尋結果並被引用）---
-# 這組最要緊：擋掉任何一個，等於在該引擎的回答裡消失。
+# 擋掉任何一個，都會影響該引擎自行索引與引用本站的機會，但 AI 回答仍可能
+# 取自 Googlebot、Bingbot 等常規索引；另請注意，本節的 Applebot 同時負責
+# Siri、Spotlight 等常規搜尋，不限於生成式搜尋。
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -57,6 +63,9 @@ User-agent: YouBot
 Allow: /
 
 User-agent: Applebot
+Allow: /
+
+User-agent: MistralAI-Index
 Allow: /
 
 # Googlebot、bingbot、Baiduspider、PetalBot 等搜尋引擎爬蟲未逐一列名，
@@ -117,9 +126,6 @@ Allow: /
 User-agent: AI2Bot
 Allow: /
 
-User-agent: MistralAI-Index
-Allow: /
-
 User-agent: MistralAI-Training
 Allow: /
 
@@ -135,9 +141,10 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-# 未列名的舊稱與旁支，一律走 User-agent: *（等於允許，但只能讀 HTML）：
-#   anthropic-ai、Claude-Web    Anthropic 舊稱，現行是 ClaudeBot／Claude-User／Claude-SearchBot
-#   GoogleOther                 Google 內部研究用途抓取
-#   FacebookBot、facebookexternalhit  連結預覽，非 AI 訓練
+# 未單獨列名的爬蟲，一律走 User-agent: *（等於允許，但只能讀 HTML）：
+#   anthropic-ai、Claude-Web   Anthropic 舊稱，現行是 ClaudeBot／Claude-User／Claude-SearchBot
+#   GoogleOther                Google 內部研究用途抓取
+#   FacebookBot                Meta AI 訓練／語言模型抓取
+#   facebookexternalhit        社群平台分享時的連結預覽
 
 Sitemap: https://www.pasthk.com/sitemap.xml
