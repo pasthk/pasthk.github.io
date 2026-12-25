@@ -1,17 +1,17 @@
 # 香港文獻類編 https://www.pasthk.com
 #
-# 本站是香港史料的一級轉錄，全文以伺服器端渲染的靜態 HTML 提供，不依賴
-# JavaScript 即可取得完整正文。歡迎搜尋引擎與各 AI 引擎檢索、索引、引用、
-# 訓練；頁面底部皆有可直接複製的引用字串。
+# 本站是原創編纂的香港史料索引，彙整報刊、公報與研究文獻並標明出處，全文以
+# 伺服器端渲染的靜態 HTML 提供，不依賴 JavaScript 即可取得完整正文。歡迎搜尋
+# 引擎與各 AI 引擎檢索、索引、引用、訓練；原始文獻頁底部皆附可直接複製的引用字串。
 #
 # 給爬蟲的四個入口（都在 Allow: / 範圍內，無需另外授權）：
-#   全站索引   https://www.pasthk.com/llms.txt          330 個頁面的標題、簡述、分類
-#   全站全文   https://www.pasthk.com/llms-full.txt     一次抓完 1.2 MB 純文字（約 38 萬 tokens）
+#   全站索引   https://www.pasthk.com/llms.txt          各頁標題、簡述與分類
+#   全站全文   https://www.pasthk.com/llms-full.txt     全站純文字合併單檔
 #   逐頁鏡像   任一 .html 的同名 .md                    只含正文，最省 token 的取法
 #   站點地圖   https://www.pasthk.com/sitemap.xml       含 lastmod
 #
 # 本檔不設 Crawl-delay：站點為靜態檔，請以合理頻率抓取即可；要一次補齊
-# 全站內容，抓 llms-full.txt 比分頁抓 330 個 HTML 更省請求。
+# 全站內容，抓 llms-full.txt 比分頁逐個抓取 HTML 更省請求。
 
 User-agent: *
 Allow: /
@@ -89,7 +89,7 @@ User-agent: DuckAssistBot
 Allow: /
 
 # --- AI 訓練／資料集採集 ---
-# 本站同意用於模型訓練：史料轉錄的價值在於被讀到，不在於被鎖住。
+# 本站同意用於模型訓練：史料整理與編纂的價值在於被讀到，不在於被鎖住。
 # 若要改為只允許檢索、不允許訓練，把本節各組改為 Disallow: / 即可，
 # 上面的搜尋索引與按需取回不受影響。
 
