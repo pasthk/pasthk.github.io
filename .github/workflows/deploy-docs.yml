@@ -15,6 +15,11 @@ on:
           - minor
           - major
         default: auto
+      submit_all_baidu:
+        description: Submit all sitemap URLs to Baidu (batch limit 2000)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -365,6 +370,8 @@ jobs:
         env:
           BAIDU_API_URL: ${{ secrets.BAIDU_API_URL }}
           BAIDU_URLS_JSON: ${{ needs.build.outputs.new_urls }}
+          SUBMIT_ALL_BAIDU: ${{ github.event.inputs.submit_all_baidu == 'true' || contains(github.event.head_commit.message, '[baidu-full]') }}
+          SITE_HOST: www.pasthk.com
           SUBMISSION_STATUS_FILE: ${{ runner.temp }}/url-submission-status.jsonl
         run: |
           node --input-type=module <<'NODE'
@@ -378,13 +385,28 @@ jobs:
           let count = 0;
 
           try {
-            const urls = JSON.parse(process.env.BAIDU_URLS_JSON || "[]");
+            const fullSubmit = process.env.SUBMIT_ALL_BAIDU === "true";
+            let urls;
+            if (fullSubmit) {
+              const sitemap = await (await fetch("https://www.pasthk.com/sitemap.xml")).text();
+              urls = [...new Set(
+                [...sitemap.matchAll(/<loc>([\s\S]*?)<\/loc>/g)]
+                  .map((match) => match[1].trim())
+                  .filter((url) => {
+                    try { return new URL(url).host === process.env.SITE_HOST; }
+                    catch { return false; }
+                  }),
+              )];
+              console.log(`Full sitemap submission requested: ${urls.length} URL(s)`);
+            } else {
+              urls = JSON.parse(process.env.BAIDU_URLS_JSON || "[]");
+            }
             count = urls.length;
 
             if (urls.length === 0) {
               status = "skipped";
-              detail = "無新增頁面";
-              console.log("No new Markdown pages; skipping Baidu submission.");
+              detail = fullSubmit ? "sitemap 無 URL" : "無新增頁面";
+              console.log("No URLs to submit to Baidu; skipping.");
             } else if (!process.env.BAIDU_API_URL) {
               throw new Error("缺少 BAIDU_API_URL secret");
             } else {
