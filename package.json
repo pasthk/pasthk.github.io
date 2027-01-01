@@ -1,7 +1,7 @@
 {
   "name": "pasthk",
   "description": "A Project to Document Hong Kong History and Culture",
-  "version": "1.43.2",
+  "version": "1.43.3",
   "license": "MIT",
   "type": "module",
   "scripts": {
